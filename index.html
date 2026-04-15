@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Special Message ❤️</title>
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --bg-color: #ffe4e1;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            /* Keeps the "No" button inside the screen */
+            touch-action: manipulation;
+        }
+
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #d63384;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            min-height: 80px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 150px;
+            position: relative;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #yesBtn {
+            background-color: var(--primary-pink);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        #noBtn {
+            background-color: #6c757d;
+            color: white;
+            position: absolute;
+            z-index: 1000;
+            transition: all 0.1s ease;
+            touch-action: none;
+        }
+
+        /* Celebration Screen Styles */
+        .hidden {
+            display: none;
+        }
+
+        .celebration h1 {
+            font-size: 2.5rem;
+            color: #ff006e;
+            animation: heartBeat 1.5s infinite;
+        }
+
+        @keyframes heartBeat {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Simple Confetti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f2d74e;
+            top: -10px;
+            animation: fall 3s linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="mainContainer">
+        <h1 id="questionText">Are you love me? ❤️</h1>
+        <div class="btn-group">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="celebrationContainer">
+        <div class="celebration">
+            <h1>CONGRATULATIONS! 🥳</h1>
+            <p id="personalText">Your custom text goes here! <br> I love you forever. ❤️</p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            "Are you love me? ❤️",
+            "Will you marry me? 💍",
+            "Do you want to have children with me? 👶"
+        ];
+
+        let currentStep = 0;
+
+        const questionText = document.getElementById('questionText');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const mainContainer = document.getElementById('mainContainer');
+        const celebrationContainer = document.getElementById('celebrationContainer');
+
+        function moveButton() {
+            // Get screen dimensions
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+
+            // Calculate random positions (keeping button inside visible area)
+            const randomX = Math.floor(Math.random() * (screenWidth - noBtn.offsetWidth));
+            const randomY = Math.floor(Math.random() * (screenHeight - noBtn.offsetHeight));
+
+            // Apply new position
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        // Mobile "Un-clickable" Logic
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        // Desktop "Un-clickable" Logic
+        noBtn.addEventListener('mouseover', moveButton);
+
+        yesBtn.addEventListener('click', () => {
+            currentStep++;
+
+            if (currentStep < questions.length) {
+                // Move to next question
+                questionText.innerText = questions[currentStep];
+
+                // Reset No button position to middle area for next round
+                noBtn.style.position = 'absolute';
+                noBtn.style.left = '55%';
+                noBtn.style.top = 'auto';
+            } else {
+                // Final Celebration
+                showCelebration();
+            }
+        });
+
+        function showCelebration() {
+            mainContainer.classList.add('hidden');
+            celebrationContainer.classList.remove('hidden');
+            createConfetti();
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 50%)`;
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                document.body.appendChild(confetti);
+            }
+        }
+    </script>
+</body>
+
+</html>
